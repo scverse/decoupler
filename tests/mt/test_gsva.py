@@ -1,4 +1,5 @@
 import numpy as np
+import pandas as pd
 import pytest
 import scipy.sparse as sps
 
@@ -281,3 +282,21 @@ def test_func_gsva(
         absrnk=absrnk,
     )
     assert np.isclose(dc_es, gv_es).all()
+
+
+def test_gsva_odd_features():
+    mat = np.array([[1.0, 2.0, 3.0, 4.0, 5.0]])
+    _, srs_mat = dc.mt._gsva._rankmat(mat)
+    assert np.issubdtype(srs_mat.dtype, np.floating)
+    assert np.allclose(srs_mat[0], [1.5, 0.5, 0.5, 1.5, 2.5])
+
+    df = pd.DataFrame(mat, index=["S1"], columns=["G1", "G2", "G3", "G4", "G5"])
+    net = pd.DataFrame(
+        {
+            "source": ["mid", "mid", "mixed", "mixed"],
+            "target": ["G2", "G3", "G3", "G5"],
+        }
+    )
+    es, _ = dc.mt.gsva(df, net, kcdf=None, tmin=2)
+    assert np.isclose(es.loc["S1", "mid"], -1.0 / 3.0)
+    assert np.isclose(es.loc["S1", "mixed"], 5.0 / 6.0)
