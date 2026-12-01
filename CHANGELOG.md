@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning][].
 ## Unreleased
 
 ### Bugfixes
+
 - Fixed truncated `mt.gsva` scores for odd feature counts by preserving half-integer rank weights.
 
 ## 2.3.1
