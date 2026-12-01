@@ -196,7 +196,7 @@ def _dos_srs(r):
 def _rankmat(mat: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     n_rows, n_cols = mat.shape
     dos_mat = np.zeros((n_rows, n_cols), dtype=np.int_)
-    srs_mat = np.zeros((n_rows, n_cols), dtype=np.int_)
+    srs_mat = np.zeros((n_rows, n_cols), dtype=np.float64)
     for i in nb.prange(n_rows):
         r = _rankdata(mat[i, :])
         dos_mat[i, :], srs_mat[i, :] = _dos_srs(r)
