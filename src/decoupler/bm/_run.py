@@ -8,6 +8,7 @@ from decoupler.bm._pp import _filter, _sign, _validate_groupby, _validate_obs
 from decoupler.bm.metric import dict_metric
 from decoupler.mt._decouple import decouple
 from decoupler.mt._methods import _methods
+from decoupler.pp.anndata import _map_gene_symbols
 from decoupler.pp.net import prune
 
 
@@ -307,7 +308,8 @@ def benchmark(
         Minimum number of experiments per group.
     %(verbose)s
     kws_decouple
-        Keyword arguments to pass to ``decoupler.mt.decouple``.
+        Keyword arguments to pass to ``decoupler.mt.decouple``. Use ``gene_symbols`` to resolve
+        network targets using a column in ``adata.var``.
 
     Returns
     -------
@@ -342,6 +344,7 @@ def benchmark(
         m = "benchmark - running benchmark for one network"
         _log(m, level="info", verbose=verbose)
         # Process
+        net = _map_gene_symbols(net=net, data=adata, gene_symbols=kws_decouple.get("gene_symbols"))
         net = prune(features=adata.var_names, net=net, tmin=kws_decouple["tmin"], verbose=verbose)
         adata, net = _filter(adata=adata, net=net, sfilt=sfilt, verbose=verbose)
         _sign(adata=adata)
@@ -356,6 +359,7 @@ def benchmark(
         df = []
         for n_name in net:
             nnet = net[n_name]
+            nnet = _map_gene_symbols(net=nnet, data=adata, gene_symbols=kws_decouple.get("gene_symbols"))
             nnet = prune(features=adata.var_names, net=nnet, tmin=kws_decouple["tmin"], verbose=verbose)
             ndata, nnet = _filter(adata=adata, net=nnet, sfilt=sfilt, verbose=verbose)
             _sign(adata=ndata)
