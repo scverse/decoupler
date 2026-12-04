@@ -12,6 +12,7 @@ def rankby_group(
     groupby: str,
     reference: str | list = "rest",
     method: str = "t-test_overestim_var",
+    gene_symbols: str | None = None,
 ) -> pd.DataFrame:
     """
     Rank features for characterizing groups.
@@ -26,6 +27,9 @@ def rankby_group(
     method
         Statistical method to use for computing differences between groups.
         Avaliable methods include: ``{'wilcoxon', 't-test', 't-test_overestim_var'}``.
+    gene_symbols
+        Column in ``adata.var`` whose values to use for the output feature names instead of
+        ``adata.var_names``.
 
     Returns
     -------
@@ -45,11 +49,13 @@ def rankby_group(
     assert isinstance(adata, AnnData), "adata must be anndata.AnnData"
     assert isinstance(groupby, str) and groupby in adata.obs.columns, "groupby must be str and in adata.obs.columns"
     assert isinstance(reference, str | list), "reference must be str or list"
+    assert isinstance(gene_symbols, str) or gene_symbols is None, "gene_symbols must be str or None"
     methods = {"wilcoxon", "t-test", "t-test_overestim_var"}
     assert isinstance(method, str) and method in methods, f"method must be one of: {methods}"
 
-    # Get tf names
+    # Get feature names
     features = adata.var_names
+    names = features if gene_symbols is None else adata.var[gene_symbols].values
     # Generate mask for group samples
     groups = adata.obs[groupby].unique()
     results = []
@@ -102,7 +108,7 @@ def rankby_group(
                     equal_var=False,  # Welch's
                 )
             mc = np.mean(v_group) - np.mean(v_rest)
-            result.append([group, ref, features[i], stat, mc, pval])
+            result.append([group, ref, names[i], stat, mc, pval])
         # Tranform to df
         result = pd.DataFrame(result, columns=["group", "reference", "name", "stat", "meanchange", "pval"])
         # Correct pvalues by FDR

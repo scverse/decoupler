@@ -7,9 +7,35 @@ import scipy.sparse as sps
 import scipy.spatial as scs
 from anndata import AnnData
 
+from decoupler._datatype import DataType
 from decoupler._docs import docs
 from decoupler._log import _log
 from decoupler.pp.data import extract
+
+
+def _map_gene_symbols(
+    net: pd.DataFrame,
+    data: DataType,
+    gene_symbols: str | None,
+) -> pd.DataFrame:
+    if gene_symbols is None:
+        return net
+    if not isinstance(data, AnnData):
+        raise TypeError("gene_symbols can only be used with an AnnData object")
+
+    symbols = data.var[gene_symbols]
+    feature_names = data.var_names
+    mapping = {}
+    for target in net["target"].unique():
+        if target not in feature_names:
+            matches = data.var.index[symbols == target]
+            if len(matches) > 0:
+                mapping[target] = matches[0]
+
+    if mapping:
+        net = net.copy()
+        net["target"] = net["target"].replace(mapping)
+    return net
 
 
 @docs.dedent

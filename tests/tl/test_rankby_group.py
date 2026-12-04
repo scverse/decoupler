@@ -34,3 +34,14 @@ def test_rankby_group(
         assert pd.api.types.is_numeric_dtype(df[col])
     assert set(df["group"].cat.categories).issubset(set(adata.obs[groupby].cat.categories))
     assert ((0.0 <= df["padj"]) & (df["padj"] <= 1.0)).all()
+
+
+def test_rankby_group_gene_symbols(adata):
+    adata.var["symbols"] = [f"symbol_{feature}" for feature in adata.var_names]
+    expected = dc.tl.rankby_group(adata=adata, groupby="group")
+    actual = dc.tl.rankby_group(adata=adata, groupby="group", gene_symbols="symbols")
+    symbol_map = dict(zip(adata.var_names, adata.var["symbols"], strict=True))
+    expected_names = expected["name"].astype(str).map(symbol_map).tolist()
+
+    assert actual["name"].astype(str).tolist() == expected_names
+    pd.testing.assert_frame_equal(actual.drop(columns="name"), expected.drop(columns="name"))
