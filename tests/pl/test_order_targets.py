@@ -42,9 +42,7 @@ def test_order_targets(
 def test_order_targets_gene_symbols(tdata, net):
     tdata.var["symbols"] = [f"symbol_{feature}" for feature in tdata.var_names]
     symbol_net = net.copy()
-    symbol_net["target"] = symbol_net["target"].map(
-        dict(zip(tdata.var_names, tdata.var["symbols"], strict=True))
-    )
+    symbol_net["target"] = symbol_net["target"].map(dict(zip(tdata.var_names, tdata.var["symbols"], strict=True)))
     dc.mt.ulm(tdata, symbol_net, tmin=0, gene_symbols="symbols")
 
     fig = dc.pl.order_targets(
