@@ -75,6 +75,7 @@ class Method(MethodMeta):
         empty: bool = True,
         bsize: int | float = 250_000,
         verbose: bool = False,
+        gene_symbols: str | None = None,
         **kwargs,
     ):
         return _run(
@@ -89,6 +90,7 @@ class Method(MethodMeta):
             empty=empty,
             bsize=bsize,
             verbose=verbose,
+            gene_symbols=gene_symbols,
             **kwargs,
         )
 

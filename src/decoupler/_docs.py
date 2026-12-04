@@ -62,6 +62,11 @@ _raw = """\
 raw
     Whether to use the ``.raw`` attribute of ``anndata.AnnData``."""
 
+_gene_symbols = """\
+gene_symbols
+    Column name in ``.var`` containing gene symbols to use as aliases for feature names.
+    Feature names take precedence, and the first matching symbol is used."""
+
 _empty = """\
 empty
     Whether to remove empty observations (rows) or features (columns)."""
@@ -221,6 +226,7 @@ Parameters
 {_tmin}
 {_layer}
 {_raw}
+{_gene_symbols}
 {_empty}
 {_bsize}
 {_verbose}"""
@@ -235,6 +241,7 @@ docs = DocstringProcessor(
     data=_data,
     layer=_layer,
     raw=_raw,
+    gene_symbols=_gene_symbols,
     empty=_empty,
     adata=_adata,
     times=_times,

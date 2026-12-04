@@ -53,3 +53,34 @@ def test_benchmark(
     assert cols.issubset(df.columns)
     hdf = dc.bm.metric.hmean(df, metrics=metrics)
     assert isinstance(hdf, pd.DataFrame)
+
+
+@pytest.mark.parametrize("multiple_networks", [False, True])
+def test_benchmark_gene_symbols(bdata, net, multiple_networks):
+    symbol_bdata = bdata.copy()
+    symbol_bdata.var["symbols"] = [f"symbol_{feature}" for feature in bdata.var_names]
+    symbol_net = net.copy()
+    symbol_net["target"] = symbol_net["target"].map(
+        dict(zip(bdata.var_names, symbol_bdata.var["symbols"], strict=True))
+    )
+    if multiple_networks:
+        net = {"net": net.copy()}
+        symbol_net = {"net": symbol_net}
+    kwargs = {
+        "metrics": "auc",
+        "runby": "expr",
+        "emin": 5,
+        "kws_decouple": {"tmin": 3, "methods": ["ulm"]},
+    }
+
+    expected = dc.bm.benchmark(adata=bdata.copy(), net=net, **kwargs)
+    actual = dc.bm.benchmark(
+        adata=symbol_bdata,
+        net=symbol_net,
+        kws_decouple={"tmin": 3, "methods": ["ulm"], "gene_symbols": "symbols"},
+        metrics="auc",
+        runby="expr",
+        emin=5,
+    )
+
+    pd.testing.assert_frame_equal(expected, actual)

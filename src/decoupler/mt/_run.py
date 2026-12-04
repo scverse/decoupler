@@ -9,6 +9,7 @@ from tqdm.auto import tqdm
 from decoupler._datatype import DataType
 from decoupler._log import _log
 from decoupler.mt._pv import _fdr_bh_axis1_numba
+from decoupler.pp.anndata import _map_gene_symbols
 from decoupler.pp.data import extract
 from decoupler.pp.net import adjmat, idxmat, prune
 
@@ -51,6 +52,7 @@ def _run(
     empty: bool = True,
     bsize: int | float = 250_000,
     verbose: bool = False,
+    gene_symbols: str | None = None,
     **kwargs,
 ) -> tuple[pd.DataFrame, pd.DataFrame] | AnnData | None:
     _log(f"{name} - Running {name}", level="info", verbose=verbose)
@@ -59,6 +61,7 @@ def _run(
     issparse = sps.issparse(mat)
     isbacked = isinstance(mat, tuple)
     # Process net
+    net = _map_gene_symbols(net=net, data=data, gene_symbols=gene_symbols)
     net = prune(features=var, net=net, tmin=tmin, verbose=verbose)
     # Handle stat type
     if adj:
