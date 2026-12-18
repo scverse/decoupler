@@ -9,7 +9,7 @@ from matplotlib.figure import Figure
 
 from decoupler._docs import docs
 from decoupler._Plotter import Plotter
-from decoupler.pp.anndata import bin_order, get_obsm
+from decoupler.pp.anndata import _map_gene_symbols, bin_order, get_obsm
 from decoupler.pp.net import prune
 
 
@@ -28,6 +28,7 @@ def order_targets(
     color_score: str = "#88c544",
     vmin: int | float = None,
     vmax: int | float = None,
+    gene_symbols: str | None = None,
     **kwargs,
 ) -> None | Figure:
     """
@@ -37,6 +38,7 @@ def order_targets(
     ----------
     %(adata)s
     %(net)s
+    %(gene_symbols)s
     source
         Which source from ``net`` to show.
     %(order)s
@@ -79,6 +81,7 @@ def order_targets(
     assert isinstance(score, str), "score must be str"
     assert isinstance(top, int) and top > 0, "top must be int and > 0"
     # Filter net to adata
+    net = _map_gene_symbols(net=net, data=adata, gene_symbols=gene_symbols)
     snet = prune(features=adata.var_names, net=net, tmin=0)
     snet = snet[snet["source"] == source]
     assert snet.shape[0] > 0, f'{source} must be in net["source"]'

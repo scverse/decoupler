@@ -21,6 +21,28 @@ def test_return(
     assert isinstance(r[1], pd.DataFrame)
 
 
+def test_map_gene_symbols(adata):
+    features = adata.var_names
+    symbols = pd.Series(
+        [f"symbol_{feature}" for feature in features],
+        index=features,
+    )
+    symbols.iloc[1] = symbols.iloc[0]
+    symbols.iloc[2] = features[0]
+    adata.var["symbols"] = symbols
+    net = pd.DataFrame(
+        {
+            "source": ["source1", "source2", "source3"],
+            "target": [symbols.iloc[0], features[0], "not_found"],
+        }
+    )
+
+    mapped = dc.pp.anndata._map_gene_symbols(net, adata, "symbols")
+
+    assert mapped["target"].tolist() == [features[0], features[0], "not_found"]
+    assert net["target"].tolist() == [symbols.iloc[0], features[0], "not_found"]
+
+
 @pytest.mark.parametrize(
     "mth,bsize",
     [

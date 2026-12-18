@@ -60,3 +60,18 @@ def test_func_ulm(
                 st_es[i, j] = slope
     assert np.allclose(dc_es, st_es)
     assert np.allclose(dc_pv, st_pv)
+
+
+def test_ulm_gene_symbols(adata, net):
+    symbol_adata = adata.copy()
+    symbol_adata.var["symbols"] = [f"symbol_{feature}" for feature in adata.var_names]
+    symbol_net = net.copy()
+    symbol_net["target"] = symbol_net["target"].map(
+        dict(zip(adata.var_names, symbol_adata.var["symbols"], strict=True))
+    )
+
+    dc.mt.ulm(adata, net, tmin=0)
+    dc.mt.ulm(symbol_adata, symbol_net, tmin=0, gene_symbols="symbols")
+
+    assert np.allclose(adata.obsm["score_ulm"], symbol_adata.obsm["score_ulm"])
+    assert np.allclose(adata.obsm["padj_ulm"], symbol_adata.obsm["padj_ulm"])
