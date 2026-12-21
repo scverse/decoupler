@@ -15,3 +15,10 @@ def test_func_mlm(
     dc_pv = adata.obsm["padj_mlm"]
     adj = _fdr_bh_axis1_numba(dc_pv.values)
     np.testing.assert_allclose(adj, sts.false_discovery_control(dc_pv.values, axis=1, method="bh"))
+
+
+def test_func_small_pvalues():
+    ps = np.array([[1e-100, 1e-50, 0.2]])
+    adj = _fdr_bh_axis1_numba(ps)
+    assert adj.dtype == np.float64
+    np.testing.assert_allclose(adj, sts.false_discovery_control(ps, axis=1, method="bh"))
