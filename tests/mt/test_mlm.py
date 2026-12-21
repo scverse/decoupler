@@ -50,3 +50,13 @@ def test_func_mlm(
         st_pv[i, :] = res.pvalues[1:]
     assert np.allclose(dc_es, st_es)
     assert np.allclose(dc_pv, st_pv)
+
+
+def test_func_mlm_small_pvalues():
+    rng = np.random.default_rng(0)
+    adj = rng.normal(size=(500, 2))
+    X = (adj @ [3.0, 0.5] + rng.normal(size=500)).reshape(1, -1)
+    _, dc_pv = dc.mt._mlm._func_mlm(mat=X, adj=adj)
+    st_pv = sm.OLS(X[0], sm.add_constant(adj)).fit().pvalues[1:]
+    assert np.all(dc_pv > 0)
+    np.testing.assert_allclose(dc_pv[0], st_pv, rtol=1e-6)

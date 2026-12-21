@@ -115,7 +115,7 @@ def _func_mlm(
     # Compute tval
     coef, t = _fit(adj, mat.T, inv, df)
     # Compute pval
-    pv = 2 * (1 - sts.t.cdf(x=np.abs(t), df=df))
+    pv = 2 * sts.t.sf(np.abs(t), df=df)
     # Return coef or tval
     if tval:
         es = t

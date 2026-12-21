@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning][].
 ### Bugfixes
 
 - Fixed truncated `mt.gsva` scores for odd feature counts by preserving half-integer rank weights.
+- Fixed small p-values being returned as 0. FDR-adjusted p-values are now kept as `float64` instead of `float32`, and `mt.mlm` computes p-values with the survival function, as `mt.ulm` does.
 
 ## 2.3.1
 

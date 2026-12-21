@@ -63,8 +63,7 @@ def _fdr_bh_axis1_numba(ps):
 
     n_rows, m = ps.shape
     if m <= 1:
-        return ps.copy().astype(np.float32)
+        return ps.copy()
 
     # Process each row in parallel
-    result = _fdr_bh_parallel(ps, m)
-    return result.astype(np.float32)
+    return _fdr_bh_parallel(ps, m)
