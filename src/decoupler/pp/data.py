@@ -66,7 +66,7 @@ def _validate_mat(
         col = col[~msk_col]
         mat = mat[:, ~msk_col]
     # Check for repeated features
-    assert not np.any(col[1:] == col[:-1]), "mat contains repeated feature names, please make them unique"
+    assert np.unique(col).size == col.size, "mat contains repeated feature names, please make them unique"
     # Check for empty samples
     if isinstance(mat, sps.csr_matrix):
         msk_row = mat.getnnz(axis=1) == 0

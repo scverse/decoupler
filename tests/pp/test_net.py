@@ -109,6 +109,10 @@ def test_order(net):
     assert ladjmat.shape[0] < adjmat.shape[0]
     assert np.all(ladjmat == 0, axis=1).sum() == 0
 
+    # Weights stay with their target when other targets are missing from features
+    ladjmat = dc.pp.net._order(features=targets[2:], targets=targets, adjmat=adjmat)
+    assert (ladjmat == adjmat[2:]).all()
+
 
 @pytest.mark.parametrize("verbose", [True, False])
 def test_adjmat(
