@@ -1,4 +1,6 @@
 import numpy as np
+import pandas as pd
+import pytest
 import scipy.sparse as sps
 
 import decoupler as dc
@@ -33,3 +35,10 @@ def test_extract(
     adata.raw = nadata
     X, obs, var = dc.pp.extract(data=adata, raw=True)
     assert (X < 0).all()
+
+
+def test_extract_repeated_features():
+    # The repeated names are not next to each other
+    df = pd.DataFrame([[1.0, 2.0, 3.0]], index=["S1"], columns=["G1", "G2", "G1"])
+    with pytest.raises(AssertionError, match="repeated feature names"):
+        dc.pp.extract(df)

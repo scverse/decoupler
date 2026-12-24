@@ -152,10 +152,11 @@ def _order(
     madjmat = np.zeros((len(features), adjmat.shape[1]))
     # Create an index array for rows of features corresponding to targets
     features_dict = {gene: i for i, gene in enumerate(features)}
-    idxs = [features_dict[gene] for gene in targets if gene in features_dict]
+    msk = np.array([gene in features_dict for gene in targets], dtype=bool)
+    idxs = [features_dict[gene] for gene in targets[msk]]
     assert len(idxs) > 0, "No overlap found between features and targets"
     # Populate madjmat using advanced indexing
-    madjmat[idxs, :] = adjmat[: len(idxs), :]
+    madjmat[idxs, :] = adjmat[msk, :]
     return madjmat
 
 

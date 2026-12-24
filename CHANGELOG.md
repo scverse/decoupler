@@ -13,6 +13,8 @@ and this project adheres to [Semantic Versioning][].
 ### Bugfixes
 
 - Fixed truncated `mt.gsva` scores for odd feature counts by preserving half-integer rank weights.
+- Fixed `pp.adjmat` assigning weights to the wrong targets when `net` has targets missing from `features`
+- `pp.extract` now detects all repeated feature names, not only those next to each other
 
 ## 2.3.1
 
