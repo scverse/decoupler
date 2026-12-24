@@ -182,13 +182,11 @@ def _func_viper(
 
     .. math::
 
-        \begin{align}
         w &= \frac{w}{max(|w|)} \\
         l_{orig} &= 1_{w \neq 0} \\
         l &= \frac{l_{orig}}{\sum_{i=1}^{k} \frac{l_i}{max(l_{orig})}max(l_{orig})} \\
         q^{norm} &= \Phi^{-1}(2|q-0.5| + (1 + max(|q-0.5|))) \\
-        S_1 &= \sum_{i=1}^{k}q_i^{norm}l_i(1-|w_i|) \\
-        \end{align}
+        S_1 &= \sum_{i=1}^{k}q_i^{norm}l_i(1-|w_i|)
 
     Where:
 
