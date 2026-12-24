@@ -18,6 +18,15 @@ def test_read_gmt():
     assert {"source", "target"}.issubset(gmt.columns)
 
 
+def test_read_gmt_tab_separated(tmp_path):
+    path = tmp_path / "sets.gmt"
+    # Empty description, name and description with spaces, trailing tab and blank line
+    path.write_text("Cell Cycle\t\tG1\tG2\nS2\tgenes up in S2\tG3\tG4\t\n\n")
+    gmt = dc.pp.read_gmt(path)
+    expected = [["Cell Cycle", "G1"], ["Cell Cycle", "G2"], ["S2", "G3"], ["S2", "G4"]]
+    assert gmt.values.tolist() == expected
+
+
 @pytest.mark.parametrize("verbose", [True, False])
 def test_validate_net(
     net,

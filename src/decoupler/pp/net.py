@@ -37,14 +37,17 @@ def read_gmt(
     df = []
     # Read line per line
     with open(path) as f:
-        for line_str in f.readlines():
-            line_lst = line_str.rstrip().split()
+        for line_str in f:
+            # Names and descriptions can contain spaces, only tabs separate fields
+            line_lst = line_str.rstrip("\n").split("\t")
             # Extract gene set name
             set_name = line_lst[0]
             # For each gene add an entry (skip link in [1])
             genes = line_lst[2:]
             for gene in genes:
-                df.append([set_name, gene])
+                gene = gene.strip()
+                if gene:
+                    df.append([set_name, gene])
     # Transform to df
     df = pd.DataFrame(df, columns=["source", "target"])
     return df

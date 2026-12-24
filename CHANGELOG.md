@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning][].
 ### Bugfixes
 
 - Fixed truncated `mt.gsva` scores for odd feature counts by preserving half-integer rank weights.
+- Fixed `pp.read_gmt` splitting on spaces instead of tabs, which cut set names with spaces, read words of the description as genes, and dropped the first gene of sets with an empty description
 
 ## 2.3.1
 
