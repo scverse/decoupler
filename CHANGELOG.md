@@ -10,6 +10,10 @@ and this project adheres to [Semantic Versioning][].
 
 ## Unreleased
 
+### Added
+
+- Added `normalize=True` to `mt.viper` to scale weights by the maximum absolute weight per source (#445).
+
 ### Bugfixes
 
 - Fixed truncated `mt.gsva` scores for odd feature counts by preserving half-integer rank weights.
