@@ -174,29 +174,34 @@ def _func_viper(
     n_targets: int = 10,
     penalty: int | float = 20,
     verbose: bool = False,
+    normalize: bool = False,
 ) -> tuple[np.ndarray, np.ndarray]:
     r"""
     Virtual Inference of Protein-activity by Enriched Regulon analysis (VIPER) :cite:`viper`.
 
-    This approach first ranks features based on their absolute values and computes a one-tail score.
+    By default, VIPER uses the supplied weights :math:`w` directly as modes of regulation.
+    Positive weights indicate activation and negative weights indicate repression.
+    Rescaling them can change scores and p-values. Values outside :math:`[-1, 1]`
+    make :math:`1-|w|` negative and can inflate scores.
+
+    VIPER ranks features within each observation and computes a one-tail score.
+    It normalizes the interaction likelihoods separately for each source.
 
     .. math::
 
-        \begin{align}
-        w &= \frac{w}{max(|w|)} \\
         l_{orig} &= 1_{w \neq 0} \\
-        l &= \frac{l_{orig}}{\sum_{i=1}^{k} \frac{l_i}{max(l_{orig})}max(l_{orig})} \\
-        q^{norm} &= \Phi^{-1}(2|q-0.5| + (1 + max(|q-0.5|))) \\
-        S_1 &= \sum_{i=1}^{k}q_i^{norm}l_i(1-|w_i|) \\
-        \end{align}
+        l_i &= \frac{l_{orig,i}}{\sum_{j=1}^{k} l_{orig,j}} \\
+        d &= 2|q-0.5| \\
+        q^{norm} &= \Phi^{-1}\left(d + \frac{1-\max(d)}{2}\right) \\
+        S_1 &= \sum_{i=1}^{k}q_i^{norm}l_i(1-|w_i|)
 
     Where:
 
-    - :math:`w \in [-1, +1]` is a vector of interaction weights across features
+    - :math:`w` is the vector of weights for one source, with zero indicating no interaction
     - :math:`l \in [0, 1]` is a vector of interaction likelihoods across features
-    - :math:`q \in [0, 1]` is a vector of quantiles based on the molecular readouts across features
+    - :math:`q_i` is the rank of feature :math:`i` divided by :math:`k+1`
     - :math:`k` is the number of features in :math:`q`
-    - :math:`\Phi^{-1}` is is the inverse of the cumulative distribution function of the standard normal distribution
+    - :math:`\Phi^{-1}` is the inverse of the cumulative distribution function of the standard normal distribution
     - :math:`q^{norm} \in [-\infty,+\infty]` are the z-scores of the deviation of quantiles from 0.5
 
     :math:`S_1` encodes for the magnitude of the enrichment score, irrespective of the interaction signs in ``net``.
@@ -216,7 +221,7 @@ def _func_viper(
         S_3 =
         \begin{cases}
         (|S_2| + S_1)  \times \mathrm{sgn}(S_2) & \text{if } S_1 > 0 \\
-        S_2 & \text{if } S_1 < 0
+        S_2 & \text{if } S_1 \leq 0
         \end{cases}
 
     An enrichment score :math:`ES` is obtained by comparing :math:`S_3` to a
@@ -224,13 +229,13 @@ def _func_viper(
 
     .. math::
 
-        ES = S_3\sqrt{\sum_{i=1}^{k}l_{orig,i}^{2}}
+        ES = S_3\sqrt{\sum_{i=1}^{k}\left(\frac{l_{orig,i}}{\max(l_{orig})}\right)^2}
 
-    Together with a :math:`p_{value}`
+    The two-sided p-value is
 
     .. math::
 
-        p_{value} = \Phi(ES)
+        p_{value} = 2\Phi(-|ES|)
 
     Additionaly, computing multiple sources simultaneously, a pleiotropic correction is employed.
 
@@ -281,6 +286,11 @@ def _func_viper(
         If ``pleiotropy``, integer indicating the minimal number of overlaping targets to consider for analysis.
     penalty
         If ``pleiotropy``, number higher than 1 indicating the penalty for the pleiotropic interactions. 1 = no penalty.
+    normalize
+        If ``True``, divide each source's weights by their maximum absolute value
+        over targets present in the data before scoring and pleiotropy correction.
+        Normalization requires finite weights and at least one nonzero weight per source.
+        Use it for relative weights. Leave it ``False`` (default) to preserve the original scale.
 
     %(returns)s
 
@@ -289,14 +299,20 @@ def _func_viper(
     .. code-block:: python
 
         import decoupler as dc
+
         adata, net = dc.ds.toy()
-        dc.mt.viper(adata, net, tmin=3)
+        dc.mt.viper(adata, net, tmin=3, normalize=True)
     """
     # Get number of batches
     n_samples = mat.shape[0]
     n_features, n_fsets = adj.shape
     m = f"viper - calculating {n_fsets} scores across {n_samples} observations"
     _log(m, level="info", verbose=verbose)
+    if normalize:
+        max_abs = np.max(np.abs(adj), axis=0)
+        if not np.all(np.isfinite(max_abs) & (max_abs > 0)):
+            raise ValueError("VIPER normalization requires finite weights and at least one nonzero weight per source.")
+        adj = adj / max_abs
     # Compute score
     nes = _aREA(mat, adj)
     if pleiotropy:

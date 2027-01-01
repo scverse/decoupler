@@ -1,5 +1,6 @@
 import numpy as np
 import pandas as pd
+import pytest
 
 import decoupler as dc
 
@@ -90,3 +91,34 @@ def test_func_viper(
     )
     assert np.isclose(pf_vp_es, pf_dc_es).all()
     assert np.isclose(pt_vp_es, pt_dc_es).all()
+
+
+@pytest.mark.parametrize("factor", [0.1, 1, 10, 100])
+def test_viper_normalize(adata, net, factor):
+    data = adata.to_df()
+    max_abs = net["weight"].abs().groupby(net["source"]).transform("max")
+    manual = net.assign(weight=net["weight"] / max_abs)
+    expected, expected_padj = dc.mt.viper(data, manual, tmin=3, normalize=False)
+    scaled = net.assign(weight=net["weight"] * factor)
+    scores, padj = dc.mt.viper(data, scaled, tmin=3, normalize=True)
+    np.testing.assert_allclose(scores, expected)
+    np.testing.assert_allclose(padj, expected_padj)
+
+
+def test_viper_normalize_pleiotropy():
+    mat = np.arange(1.0, 21.0)[None, :]
+    adj = np.zeros((20, 2))
+    adj[[0, 1, 2, 17, 18, 19], 0] = [-1, -1, -1, 0.5, 1, 1]
+    adj[[0, 1, 3, 16, 18, 19], 1] = [-1, -0.5, -1, 1, 1, 1]
+    scaled = adj * [10, 0.1]
+    expected = dc.mt._viper._func_viper(mat, adj, n_targets=1)
+    result = dc.mt._viper._func_viper(mat, scaled, n_targets=1, normalize=True)
+    np.testing.assert_allclose(result, expected)
+    np.testing.assert_array_equal(scaled, adj * [10, 0.1])
+
+
+@pytest.mark.parametrize("weight", [0.0, np.inf])
+def test_viper_normalize_invalid_source(adata, net, weight):
+    net.loc[net["source"] == "T1", "weight"] = weight
+    with pytest.raises(ValueError, match="VIPER normalization"):
+        dc.mt.viper(adata, net, tmin=3, normalize=True)
